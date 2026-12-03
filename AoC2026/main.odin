@@ -25,6 +25,11 @@ main :: proc() {
 			fmt.eprint(ansi.color("Day01 error: ", ansi.FG_RED))
 			fmt.eprintln(d01_err)
 		}
+	case 2:
+		if d02_err := day02_run(opt.part); d02_err != nil {
+			fmt.eprint(ansi.color("Day02 error: ", ansi.FG_RED))
+			fmt.eprintln(d02_err)
+		}
 	case:
 		fmt.eprintln(ansi.color("Unsupported day.", ansi.FG_RED))
 	}
