@@ -59,10 +59,8 @@ find_occurrences :: proc() -> (occ: []Entry, err: os.Error) {
 }
 
 @(private = "file")
-part1 :: proc() -> os.Error {
+part1 :: proc(occs: []Entry) -> os.Error {
 	fmt.println("Day 1, Part 1")
-
-	occs := find_occurrences() or_return
 
 	top_three := occs[len(occs) - 3:]
 
@@ -77,10 +75,8 @@ part1 :: proc() -> os.Error {
 }
 
 @(private = "file")
-part2 :: proc() -> os.Error {
+part2 :: proc(occs: []Entry) -> os.Error {
 	fmt.println("Day 1, Part 2")
-
-	occs := find_occurrences() or_return
 
 	last_three := occs[:3]
 
@@ -95,14 +91,16 @@ part2 :: proc() -> os.Error {
 }
 
 day01_run :: proc(part: int) -> os.Error {
+	occs := find_occurrences() or_return
+
 	switch part {
 	case 1:
-		part1() or_return
+		part1(occs) or_return
 	case 2:
-		part2() or_return
+		part2(occs) or_return
 	case:
-		part1() or_return
-		part2() or_return
+		part1(occs) or_return
+		part2(occs) or_return
 	}
 
 	return os.General_Error.None
