@@ -12,7 +12,7 @@ parse_input :: proc() -> (input: []string, err: os.Error) {
 	f := os.read_entire_file("inputs/day01.txt", context.temp_allocator) or_return
 	input = strings.split(strings.trim_space(string(f)), "\n", context.temp_allocator)
 
-	return
+	return input, os.General_Error.None
 }
 
 @(private = "file")
