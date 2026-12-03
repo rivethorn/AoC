@@ -1,5 +1,6 @@
 package aoc26
 
+import "core:time"
 import "core:flags"
 import "core:fmt"
 import "core:os"
@@ -16,6 +17,8 @@ main :: proc() {
 
 	defer free_all(context.temp_allocator)
 
+	start := time.tick_now()
+
 	switch opt.day {
 	case 1:
 		if d01_err := day01_run(opt.part); d01_err != nil {
@@ -25,4 +28,8 @@ main :: proc() {
 	case:
 		fmt.eprintln(ansi.color("Unsupported day.", ansi.FG_RED))
 	}
+
+	elapsed := time.tick_since(start)
+
+	fmt.println("Execution time:", elapsed)
 }
