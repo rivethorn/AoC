@@ -45,6 +45,8 @@ waypoint_distance :: proc(current, target: int) -> int {
 
 @(private = "file")
 part1 :: proc(input: string) {
+	fmt.println("Day 2, Part 1")
+
 	current := 0
 	total_distance := 0
 
@@ -62,6 +64,8 @@ part1 :: proc(input: string) {
 
 @(private = "file")
 part2 :: proc(input: string) {
+	fmt.println("Day 2, Part 2")
+
 	counts: [len(WAYPOINTS)]int
 	instruction_count := 0
 
