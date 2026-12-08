@@ -25,20 +25,17 @@ fn waypoint_distance(current: usize, target: usize) -> usize {
     }
 }
 
-fn part1(moves: &[usize]) {
-    println!("Day 2, Part 1");
+fn part1_result(moves: &[usize]) -> usize {
     let mut current = 0;
     let mut total_distance = 0;
-
     for &target in moves {
         total_distance += waypoint_distance(current, target);
         current = target;
     }
-    println!("The total distance is {total_distance}");
+    total_distance
 }
 
-fn part2(moves: &[usize]) {
-    println!("Day 2, Part 2");
+fn part2_result(moves: &[usize]) -> usize {
     let mut counts = [0usize; WAYPOINTS.len()];
     for &target in moves {
         counts[target] += 1;
@@ -51,11 +48,22 @@ fn part2(moves: &[usize]) {
             .filter(|&idx| counts[idx] > 0)
             .max_by_key(|&idx| (waypoint_distance(current, idx), usize::MAX - idx))
             .expect("No remaining waypoint");
-
         counts[target] -= 1;
         total_distance += waypoint_distance(current, target);
         current = target;
     }
+    total_distance
+}
+
+fn part1(moves: &[usize]) {
+    println!("Day 2, Part 1");
+    let total_distance = part1_result(moves);
+    println!("The total distance is {total_distance}");
+}
+
+fn part2(moves: &[usize]) {
+    println!("Day 2, Part 2");
+    let total_distance = part2_result(moves);
     println!("The total distance is {total_distance}");
 }
 
@@ -69,5 +77,26 @@ pub fn run(part: Option<u8>) {
             part2(&moves);
         }
         _ => super::invalid_part(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn calculates_direct_route_distance() {
+        assert_eq!(part1_result(&[2, 4, 5]), 5);
+    }
+
+    #[test]
+    fn wraps_waypoint_distance() {
+        assert_eq!(waypoint_distance(5, 0), 1);
+        assert_eq!(waypoint_distance(2, 2), 6);
+    }
+
+    #[test]
+    fn arranges_repeated_waypoints_by_farthest_option() {
+        assert_eq!(part2_result(&[0, 2, 2, 5]), 20);
     }
 }

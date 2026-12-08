@@ -63,3 +63,26 @@ pub fn run(part: Option<u8>) {
         _ => super::invalid_part(),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::minimum_instructions;
+
+    #[test]
+    fn finds_smallest_repeating_period() {
+        assert_eq!(minimum_instructions(b"ABABAB"), 2);
+        assert_eq!(minimum_instructions(b"ABCABC"), 3);
+    }
+
+    #[test]
+    fn wildcards_do_not_add_constraints() {
+        assert_eq!(minimum_instructions(b"??"), 1);
+        assert_eq!(minimum_instructions(b"A?A"), 1);
+        assert_eq!(minimum_instructions(b"A?B"), 3);
+    }
+
+    #[test]
+    fn handles_empty_barcode() {
+        assert_eq!(minimum_instructions(b""), 0);
+    }
+}

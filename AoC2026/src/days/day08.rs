@@ -174,7 +174,7 @@ pub fn run(part: Option<u8>) {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_input, password};
+    use super::{character_at, parse_input, password};
 
     #[test]
     fn generates_example_password() {
@@ -215,5 +215,21 @@ Password length: 16
             .unwrap(),
             "scjjqnhmqsjbhmqs"
         );
+    }
+
+    #[test]
+    fn reads_characters_across_extended_steps() {
+        let seed = ['a', 'b', 'c'];
+
+        assert_eq!(character_at(&seed, 2).unwrap(), 'c');
+        assert_eq!(character_at(&seed, 3).unwrap(), 'a');
+        assert_eq!(character_at(&seed, 8).unwrap(), 'c');
+    }
+
+    #[test]
+    fn rejects_missing_or_invalid_parameters() {
+        assert!(parse_input("Seed: abc\n").is_err());
+        assert!(parse_input("Seed: abc\nPassword start: zero\nPassword length: 4\n").is_err());
+        assert!(parse_input("Seed: \nPassword start: 1\nPassword length: 4\n").is_err());
     }
 }

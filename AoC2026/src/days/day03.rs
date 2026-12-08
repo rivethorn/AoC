@@ -8,8 +8,7 @@ fn parse_input() -> Vec<Vec<u8>> {
         .collect()
 }
 
-fn part1(grid: &[Vec<u8>]) {
-    println!("Day 3, Part 1");
+fn count_part1(grid: &[Vec<u8>]) -> usize {
     let height = grid.len();
     let width = grid.first().expect("Empty grid").len();
     assert!(grid.iter().all(|row| row.len() == width), "Ragged grid");
@@ -31,11 +30,10 @@ fn part1(grid: &[Vec<u8>]) {
             }
         }
     }
-    println!("There are {total} squares.");
+    total
 }
 
-fn part2(grid: &[Vec<u8>]) {
-    println!("Day 3, Part 2");
+fn count_part2(grid: &[Vec<u8>]) -> usize {
     let height = grid.len() as isize;
     let width = grid.first().expect("Empty grid").len() as isize;
     assert!(
@@ -58,7 +56,6 @@ fn part2(grid: &[Vec<u8>]) {
                         (x + bx, y + by),
                         (x + dx + bx, y + dy + by),
                     ];
-
                     if points
                         .iter()
                         .any(|&(px, py)| px < 0 || px >= width || py < 0 || py >= height)
@@ -78,6 +75,18 @@ fn part2(grid: &[Vec<u8>]) {
             }
         }
     }
+    total
+}
+
+fn part1(grid: &[Vec<u8>]) {
+    println!("Day 3, Part 1");
+    let total = count_part1(grid);
+    println!("There are {total} squares.");
+}
+
+fn part2(grid: &[Vec<u8>]) {
+    println!("Day 3, Part 2");
+    let total = count_part2(grid);
     println!("There are {total} squares.");
 }
 
@@ -91,5 +100,25 @@ pub fn run(part: Option<u8>) {
             part2(&grid);
         }
         _ => super::invalid_part(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_axis_aligned_squares() {
+        assert_eq!(count_part1(&[b"##".to_vec(), b"##".to_vec()]), 1);
+        assert_eq!(
+            count_part1(&[b"###".to_vec(), b"###".to_vec(), b"###".to_vec(),]),
+            5
+        );
+    }
+
+    #[test]
+    fn counts_rotated_squares() {
+        assert_eq!(count_part2(&[b"##".to_vec(), b"##".to_vec()]), 1);
+        assert_eq!(count_part2(&[b"..".to_vec(), b"..".to_vec()]), 0);
     }
 }

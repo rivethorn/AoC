@@ -14,20 +14,32 @@ fn frequencies() -> Vec<(i64, usize)> {
     for number in parse_input() {
         *counts.entry(number).or_insert(0) += 1;
     }
+    sort_frequencies(counts)
+}
+
+fn sort_frequencies(counts: HashMap<i64, usize>) -> Vec<(i64, usize)> {
     let mut entries: Vec<_> = counts.into_iter().collect();
     entries.sort_unstable_by_key(|&(number, count)| (count, number));
     entries
 }
 
+fn part1_result(entries: &[(i64, usize)]) -> i64 {
+    entries.iter().rev().take(3).map(|&(n, _)| n).product()
+}
+
+fn part2_result(entries: &[(i64, usize)]) -> i64 {
+    entries.iter().take(3).map(|&(n, _)| n).product()
+}
+
 fn part1(entries: &[(i64, usize)]) {
     println!("Day 1, Part 1");
-    let result: i64 = entries.iter().rev().take(3).map(|&(n, _)| n).product();
+    let result = part1_result(entries);
     println!("The result is {result}");
 }
 
 fn part2(entries: &[(i64, usize)]) {
     println!("Day 1, Part 2");
-    let result: i64 = entries.iter().take(3).map(|&(n, _)| n).product();
+    let result = part2_result(entries);
     println!("The result is {result}");
 }
 
@@ -41,5 +53,26 @@ pub fn run(part: Option<u8>) {
             part2(&entries);
         }
         _ => super::invalid_part(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ranks_most_and_least_frequent_numbers() {
+        let entries = sort_frequencies(HashMap::from([(1, 3), (2, 1), (3, 2), (4, 2)]));
+
+        assert_eq!(part1_result(&entries), 12);
+        assert_eq!(part2_result(&entries), 24);
+    }
+
+    #[test]
+    fn fewer_than_three_entries_uses_available_numbers() {
+        let entries = sort_frequencies(HashMap::from([(7, 1), (3, 4)]));
+
+        assert_eq!(part1_result(&entries), 21);
+        assert_eq!(part2_result(&entries), 21);
     }
 }

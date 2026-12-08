@@ -259,3 +259,54 @@ pub fn run(part: Option<u8>) {
         std::process::exit(1);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn square_three_by_three() -> (Vec<Vec<usize>>, Vec<usize>) {
+        let mut adjacency = vec![Vec::new(); 9];
+        for y in 0..3 {
+            for x in 0..3 {
+                let id = y * 3 + x;
+                if x + 1 < 3 {
+                    let right = id + 1;
+                    adjacency[id].push(right);
+                    adjacency[right].push(id);
+                }
+                if y + 1 < 3 {
+                    let down = id + 3;
+                    adjacency[id].push(down);
+                    adjacency[down].push(id);
+                }
+            }
+        }
+        let degree = adjacency.iter().map(Vec::len).collect();
+        (adjacency, degree)
+    }
+
+    #[test]
+    fn finds_center_light_of_grid() {
+        let (adjacency, degree) = square_three_by_three();
+
+        assert_eq!(part1(&adjacency, &degree).unwrap(), ());
+    }
+
+    #[test]
+    fn reconstructs_complete_grid() {
+        let (adjacency, degree) = square_three_by_three();
+        let (positions, width, height) = reconstruct_grid(&adjacency, &degree).unwrap();
+
+        assert_eq!((width, height), (3, 3));
+        assert_eq!(positions[0], (0, 0));
+        assert_eq!(positions[8], (2, 2));
+    }
+
+    #[test]
+    fn rejects_wrong_corner_count() {
+        assert_eq!(
+            find_corners(&[2, 3, 2]).unwrap_err(),
+            "Expected four corners, found 2"
+        );
+    }
+}

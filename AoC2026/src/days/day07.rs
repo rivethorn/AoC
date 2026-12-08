@@ -372,3 +372,42 @@ pub fn run(part: Option<u8>) {
         _ => super::invalid_part(),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_and_resolves_relative_location() {
+        let input = "\
+A is at 10,20
+B is 2,-3 from A
+";
+        assert_eq!(solve(input, "B").unwrap(), (12, 17));
+    }
+
+    #[test]
+    fn resolves_midpoint_location() {
+        let input = "\
+A is at 2,4
+B is at 8,12
+C is between A and B
+";
+        assert_eq!(solve(input, "C").unwrap(), (5, 8));
+    }
+
+    #[test]
+    fn rejects_malformed_instructions() {
+        assert!(parse_input("A somewhere 1,2").is_err());
+        assert!(parse_input("A is totally at 1,2").is_err());
+    }
+
+    #[test]
+    fn rejects_conflicting_coordinates() {
+        let input = "\
+A is at 1,2
+A is at 3,4
+";
+        assert!(solve(input, "A").is_err());
+    }
+}

@@ -84,12 +84,11 @@ fn apply_button(value: usize, button: Button) -> usize {
     }
 }
 
-fn part1(buttons: &[Button]) {
-    println!("Day 5, Part 1");
+fn reachable_after(buttons: &[Button], steps: usize) -> usize {
     let mut visited = HashSet::from([0usize]);
     let mut frontier = vec![0usize];
 
-    for _ in 0..3 {
+    for _ in 0..steps {
         let mut next = Vec::new();
         for value in frontier {
             for &button in buttons {
@@ -101,13 +100,10 @@ fn part1(buttons: &[Button]) {
         }
         frontier = next;
     }
-
-    let total: usize = visited.into_iter().sum();
-    println!("Sum of reachable numbers: {total}");
+    visited.into_iter().sum()
 }
 
-fn part2(buttons: &[Button]) {
-    println!("Day 5, Part 2");
+fn reachable_total(buttons: &[Button]) -> usize {
     let mut visited = vec![false; MAX_VALUE + 1];
     let mut queue = VecDeque::from([0usize]);
     visited[0] = true;
@@ -122,12 +118,22 @@ fn part2(buttons: &[Button]) {
             }
         }
     }
-
-    let total: usize = visited
+    visited
         .iter()
         .enumerate()
         .filter_map(|(value, &seen)| seen.then_some(value))
-        .sum();
+        .sum()
+}
+
+fn part1(buttons: &[Button]) {
+    println!("Day 5, Part 1");
+    let total = reachable_after(buttons, 3);
+    println!("Sum of reachable numbers: {total}");
+}
+
+fn part2(buttons: &[Button]) {
+    println!("Day 5, Part 2");
+    let total = reachable_total(buttons);
     println!("Sum of reachable numbers: {total}");
 }
 
@@ -141,5 +147,31 @@ pub fn run(part: Option<u8>) {
             part2(&buttons);
         }
         _ => super::invalid_part(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn applies_basic_buttons() {
+        assert_eq!(apply_button(12, Button::Append(3)), 123);
+        assert_eq!(apply_button(12, Button::Multiply(3)), 36);
+        assert_eq!(apply_button(12, Button::Divide(5)), 2);
+        assert_eq!(apply_button(120, Button::Replace(2, 7)), 170);
+        assert_eq!(apply_button(8, Button::Octal), 10);
+        assert_eq!(apply_button(120, Button::Backspace), 12);
+    }
+
+    #[test]
+    fn sums_numbers_after_three_steps() {
+        assert_eq!(reachable_after(&[Button::Append(1)], 3), 123);
+        assert_eq!(reachable_after(&[Button::Multiply(2)], 3), 0);
+    }
+
+    #[test]
+    fn caps_part_two_reachability() {
+        assert_eq!(reachable_total(&[Button::Multiply(2)]), 0);
     }
 }
