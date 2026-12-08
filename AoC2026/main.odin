@@ -42,24 +42,29 @@ main :: proc() {
 
 	switch opt.day {
 	case 1:
-		if d01_err := day01_run(opt.part); d01_err != nil {
+		if err := day01_run(opt.part); err != nil {
 			fmt.eprint(ansi.color("Day01 error: ", ansi.FG_RED))
-			fmt.eprintln(d01_err)
+			fmt.eprintln(err)
 		}
 	case 2:
-		if d02_err := day02_run(opt.part); d02_err != nil {
+		if err := day02_run(opt.part); err != nil {
 			fmt.eprint(ansi.color("Day02 error: ", ansi.FG_RED))
-			fmt.eprintln(d02_err)
+			fmt.eprintln(err)
 		}
 	case 3:
-		if d03_err := day03_run(opt.part); d03_err != nil {
+		if err := day03_run(opt.part); err != nil {
 			fmt.eprint(ansi.color("Day03 error: ", ansi.FG_RED))
-			fmt.eprintln(d03_err)
+			fmt.eprintln(err)
 		}
 	case 4:
-		if d04_err := day04_run(opt.part); d04_err != nil {
+		if err := day04_run(opt.part); err != nil {
 			fmt.eprint(ansi.color("Day04 error: ", ansi.FG_RED))
-			fmt.eprintln(d04_err)
+			fmt.eprintln(err)
+		}
+	case 5:
+		if err := day05_run(opt.part); err != nil {
+			fmt.eprint(ansi.color("Day05 error: ", ansi.FG_RED))
+			fmt.eprintln(err)
 		}
 	case:
 		fmt.eprintln(ansi.color("Unsupported day.", ansi.FG_RED))
