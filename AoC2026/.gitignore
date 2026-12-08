@@ -1,5 +1,3 @@
-bin/
-*.bin
+target/
 .DS_Store
-AoC2026
 inputs/

@@ -1,0 +1,28 @@
+pub mod days;
+
+use clap::Parser;
+use days::*;
+
+#[derive(Parser, Debug)]
+#[command(about, long_about = None)]
+struct Args {
+    #[arg(value_parser = clap::value_parser!(u8).range(1..=7))]
+    day: u8,
+    #[arg(short, long, value_parser = clap::value_parser!(u8).range(1..=2))]
+    part: Option<u8>,
+}
+
+fn main() {
+    let args = Args::parse();
+
+    match args.day {
+        1 => day01::run(args.part),
+        2 => day02::run(args.part),
+        3 => day03::run(args.part),
+        4 => day04::run(args.part),
+        5 => day05::run(args.part),
+        6 => day06::run(args.part),
+        7 => day07::run(args.part),
+        _ => unreachable!(),
+    }
+}
