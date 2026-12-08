@@ -6,7 +6,7 @@ use days::*;
 #[derive(Parser, Debug)]
 #[command(about, long_about = None)]
 struct Args {
-    #[arg(value_parser = clap::value_parser!(u8).range(1..=7))]
+    #[arg(value_parser = clap::value_parser!(u8).range(1..=8))]
     day: u8,
     #[arg(short, long, value_parser = clap::value_parser!(u8).range(1..=2))]
     part: Option<u8>,
@@ -23,6 +23,7 @@ fn main() {
         5 => day05::run(args.part),
         6 => day06::run(args.part),
         7 => day07::run(args.part),
+        8 => day08::run(args.part),
         _ => unreachable!(),
     }
 }
