@@ -1,14 +1,26 @@
 pub mod days;
 
-use clap::Parser;
+use clap::{
+    Parser,
+    builder::{Styles, styling::AnsiColor},
+};
 use days::*;
 
+const STYLE: Styles = Styles::styled()
+    .header(AnsiColor::Green.on_default().bold())
+    .usage(AnsiColor::Green.on_default().bold())
+    .literal(AnsiColor::Cyan.on_default().bold())
+    .placeholder(AnsiColor::Green.on_default())
+    .error(AnsiColor::Red.on_default().bold())
+    .valid(AnsiColor::Green.on_default())
+    .invalid(AnsiColor::Red.on_default());
+
 #[derive(Parser, Debug)]
-#[command(about, long_about = None)]
+#[command(about, long_about = None, styles = STYLE)]
 struct Args {
-    #[arg(value_parser = clap::value_parser!(u8).range(1..=8))]
+    #[arg(help = "Which day?", value_parser = clap::value_parser!(u8).range(1..=8))]
     day: u8,
-    #[arg(short, long, value_parser = clap::value_parser!(u8).range(1..=2))]
+    #[arg(short, long, help = "Which part?", value_parser = clap::value_parser!(u8).range(1..=2))]
     part: Option<u8>,
 }
 
