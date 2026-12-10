@@ -5,6 +5,7 @@ use clap::{
     builder::{Styles, styling::AnsiColor},
 };
 use days::*;
+use std::time::Instant;
 
 const STYLE: Styles = Styles::styled()
     .header(AnsiColor::Green.on_default().bold())
@@ -25,6 +26,7 @@ struct Args {
 }
 
 fn main() {
+    let start = Instant::now();
     let args = Args::parse();
 
     match args.day {
@@ -38,4 +40,6 @@ fn main() {
         8 => day08::run(args.part),
         _ => unreachable!(),
     }
+
+    println!("Execution time: {:.3?}", start.elapsed());
 }
