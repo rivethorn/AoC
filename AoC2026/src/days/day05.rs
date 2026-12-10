@@ -128,13 +128,13 @@ fn reachable_total(buttons: &[Button]) -> usize {
 fn part1(buttons: &[Button]) {
     println!("Day 5, Part 1");
     let total = reachable_after(buttons, 3);
-    println!("Sum of reachable numbers: {total}");
+    super::print_answer("Sum of reachable numbers", total);
 }
 
 fn part2(buttons: &[Button]) {
     println!("Day 5, Part 2");
     let total = reachable_total(buttons);
-    println!("Sum of reachable numbers: {total}");
+    super::print_answer("Sum of reachable numbers", total);
 }
 
 pub fn run(part: Option<u8>) {

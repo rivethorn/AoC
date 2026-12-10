@@ -81,13 +81,13 @@ fn count_part2(grid: &[Vec<u8>]) -> usize {
 fn part1(grid: &[Vec<u8>]) {
     println!("Day 3, Part 1");
     let total = count_part1(grid);
-    println!("There are {total} squares.");
+    super::print_answer("There are", format!("{total} squares."));
 }
 
 fn part2(grid: &[Vec<u8>]) {
     println!("Day 3, Part 2");
     let total = count_part2(grid);
-    println!("There are {total} squares.");
+    super::print_answer("There are", format!("{total} squares."));
 }
 
 pub fn run(part: Option<u8>) {

@@ -134,7 +134,7 @@ fn part1(parameters: &Parameters) {
         std::process::exit(1);
     });
     println!("Day 8, Part 1");
-    println!("The password is {result}");
+    super::print_answer("The password is", result);
 }
 
 fn part2(parameters: &Parameters) {
@@ -151,7 +151,7 @@ fn part2(parameters: &Parameters) {
             std::process::exit(1);
         });
     println!("Day 8, Part 2");
-    println!("The password is {result}");
+    super::print_answer("The password is", result);
 }
 
 pub fn run(part: Option<u8>) {

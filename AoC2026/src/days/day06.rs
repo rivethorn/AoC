@@ -104,7 +104,7 @@ fn part1(adjacency: &[Vec<usize>], degree: &[usize]) -> Result<(), String> {
     if centers.len() != 1 {
         return Err(format!("Expected one center, found {}", centers.len()));
     }
-    println!("Center light ID: {}", centers[0]);
+    super::print_answer("Center light ID", centers[0]);
     Ok(())
 }
 
@@ -231,7 +231,10 @@ fn part2(adjacency: &[Vec<usize>], degree: &[usize]) -> Result<(), String> {
         }
     }
     match matches.as_slice() {
-        [(x, y)] => println!("Light {TARGET_ID} coordinates: ({x}, {y})"),
+        [(x, y)] => super::print_answer(
+            &format!("Light {TARGET_ID} coordinates"),
+            format!("({x}, {y})"),
+        ),
         [] => return Err("No grid orientation matches the known coordinates".into()),
         _ => {
             return Err(format!(

@@ -58,13 +58,13 @@ fn part2_result(moves: &[usize]) -> usize {
 fn part1(moves: &[usize]) {
     println!("Day 2, Part 1");
     let total_distance = part1_result(moves);
-    println!("The total distance is {total_distance}");
+    super::print_answer("The total distance is", total_distance);
 }
 
 fn part2(moves: &[usize]) {
     println!("Day 2, Part 2");
     let total_distance = part2_result(moves);
-    println!("The total distance is {total_distance}");
+    super::print_answer("The total distance is", total_distance);
 }
 
 pub fn run(part: Option<u8>) {

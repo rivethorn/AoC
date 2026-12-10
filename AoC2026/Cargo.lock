@@ -6,8 +6,15 @@ version = 4
 name = "AoC2026"
 version = "0.1.0"
 dependencies = [
+ "ansicodes",
  "clap",
 ]
+
+[[package]]
+name = "ansicodes"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c90320602622987b615fef991c5dfa15079f82bd58e8f93d6961e81346116796"
 
 [[package]]
 name = "anstream"

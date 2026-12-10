@@ -476,7 +476,7 @@ pub fn run(part: Option<u8>) {
             std::process::exit(1);
         });
         println!("Day 9, Part {part}");
-        println!("The print time is {total} microseconds");
+        super::print_answer("The print time is", format!("{total} microseconds"));
     }
 }
 

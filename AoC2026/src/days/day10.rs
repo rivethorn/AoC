@@ -306,7 +306,7 @@ pub fn run(part: Option<u8>) {
     });
     for (part, answer) in answers {
         println!("Day 10, Part {part}");
-        println!("The product of minimum instruction counts is {answer}");
+        super::print_answer("The product of minimum instruction counts is", answer);
     }
 }
 

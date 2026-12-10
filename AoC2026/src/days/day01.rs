@@ -34,13 +34,13 @@ fn part2_result(entries: &[(i64, usize)]) -> i64 {
 fn part1(entries: &[(i64, usize)]) {
     println!("Day 1, Part 1");
     let result = part1_result(entries);
-    println!("The result is {result}");
+    super::print_answer("The result is", result);
 }
 
 fn part2(entries: &[(i64, usize)]) {
     println!("Day 1, Part 2");
     let result = part2_result(entries);
-    println!("The result is {result}");
+    super::print_answer("The result is", result);
 }
 
 pub fn run(part: Option<u8>) {

@@ -9,6 +9,18 @@ pub mod day08;
 pub mod day09;
 pub mod day10;
 
+use std::fmt::Display;
+
+pub(crate) fn print_answer(label: &str, answer: impl Display) {
+    println!(
+        "{label}: {}{}{}{}",
+        ansicodes::BOLD,
+        ansicodes::BRIGHT_GREEN,
+        answer,
+        ansicodes::RESET
+    );
+}
+
 pub(crate) fn invalid_part() -> ! {
     eprintln!("invalid part");
     std::process::exit(2);

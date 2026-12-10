@@ -350,13 +350,13 @@ fn solve(input: &str, name: &str) -> Result<Point, String> {
 fn part1(input: &str) {
     println!("Day 7, Part 1");
     let (x, y) = solve(input, "SHOVEL").expect("Failed to resolve SHOVEL");
-    println!("The result is {x},{y}");
+    super::print_answer("The result is", format!("{x},{y}"));
 }
 
 fn part2(input: &str) {
     println!("Day 7, Part 2");
     let (x, y) = solve(input, "X").expect("Failed to resolve X");
-    println!("The result is {x},{y}");
+    super::print_answer("The result is", format!("{x},{y}"));
 }
 
 pub fn run(part: Option<u8>) {

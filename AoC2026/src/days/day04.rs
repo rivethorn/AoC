@@ -38,7 +38,7 @@ fn part1(input: &str) {
         .filter(|line| !line.is_empty())
         .map(|line| minimum_instructions(line.as_bytes()))
         .sum();
-    println!("Total instructions required: {total}");
+    super::print_answer("Total instructions required", total);
 }
 
 fn part2(input: &str) {
@@ -48,7 +48,7 @@ fn part2(input: &str) {
         .filter(|&byte| byte != b'\n' && byte != b'\r')
         .collect();
     let total = minimum_instructions(&barcode);
-    println!("Minimum instructions required: {total}");
+    super::print_answer("Minimum instructions required", total);
 }
 
 pub fn run(part: Option<u8>) {
