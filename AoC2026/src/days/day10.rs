@@ -124,37 +124,31 @@ fn broadcast_minimum(region: &Region) -> Result<usize, String> {
     let width = region.cells[0].len();
     let cell_count = height * width;
     let mut nearest_shelter = vec![usize::MAX; cell_count];
-
+    let mut queue = VecDeque::new();
     for &shelter in &region.shelters {
-        let mut distance = vec![usize::MAX; cell_count];
-        let mut queue = VecDeque::new();
-        distance[shelter] = 0;
+        nearest_shelter[shelter] = 0;
         queue.push_back(shelter);
+    }
 
-        while let Some(cell) = queue.pop_front() {
-            let row = cell / width;
-            let col = cell % width;
-            let next_steps = [
-                (row > 0).then_some(cell.wrapping_sub(width)),
-                (col + 1 < width).then_some(cell + 1),
-                (row + 1 < height).then_some(cell + width),
-                (col > 0).then_some(cell.wrapping_sub(1)),
-            ];
-            for next in next_steps.into_iter().flatten() {
-                if region.cells[next / width][next % width] != b'#' && distance[next] == usize::MAX
-                {
-                    distance[next] = distance[cell] + 1;
-                    queue.push_back(next);
-                }
+    while let Some(cell) = queue.pop_front() {
+        let row = cell / width;
+        let col = cell % width;
+        let next_steps = [
+            (row > 0).then_some(cell.wrapping_sub(width)),
+            (col + 1 < width).then_some(cell + 1),
+            (row + 1 < height).then_some(cell + width),
+            (col > 0).then_some(cell.wrapping_sub(1)),
+        ];
+        for next in next_steps.into_iter().flatten() {
+            if region.cells[next / width][next % width] != b'#'
+                && nearest_shelter[next] == usize::MAX
+            {
+                nearest_shelter[next] = nearest_shelter[cell] + 1;
+                queue.push_back(next);
             }
-        }
-
-        for (cell, &shelter_distance) in distance.iter().enumerate() {
-            nearest_shelter[cell] = nearest_shelter[cell].min(shelter_distance);
         }
     }
 
-    let mut occupied = vec![usize::MAX; cell_count];
     let mut start = region.robots.clone();
     start.sort_unstable();
     let heuristic = |positions: &[usize]| {
@@ -180,27 +174,28 @@ fn broadcast_minimum(region: &Region) -> Result<usize, String> {
             return Ok(steps);
         }
 
-        occupied.fill(usize::MAX);
-        for (robot, &position) in positions.iter().enumerate() {
-            occupied[position] = robot;
-        }
-
+        let mut order = Vec::with_capacity(positions.len());
         for (dr, dc) in [(-1isize, 0isize), (0, 1), (1, 0), (0, -1)] {
-            let mut order: Vec<_> = (0..positions.len()).collect();
-            order.sort_unstable_by_key(|&robot| {
-                let row = positions[robot] / width;
-                let col = positions[robot] % width;
-                match (dr, dc) {
-                    (-1, 0) => row,
-                    (0, 1) => usize::MAX - col,
-                    (1, 0) => usize::MAX - row,
-                    (0, -1) => col,
-                    _ => unreachable!(),
+            order.clear();
+            match (dr, dc) {
+                (-1, 0) | (0, -1) => order.extend(0..positions.len()),
+                (1, 0) => order.extend((0..positions.len()).rev()),
+                (0, 1) => {
+                    let mut row_start = 0;
+                    while row_start < positions.len() {
+                        let row = positions[row_start] / width;
+                        let mut row_end = row_start + 1;
+                        while row_end < positions.len() && positions[row_end] / width == row {
+                            row_end += 1;
+                        }
+                        order.extend((row_start..row_end).rev());
+                        row_start = row_end;
+                    }
                 }
-            });
-
+                _ => unreachable!(),
+            }
             let mut next = positions.clone();
-            for robot in order {
+            for &robot in &order {
                 let current = positions[robot];
                 let row = (current / width) as isize;
                 let col = (current % width) as isize;
@@ -217,8 +212,9 @@ fn broadcast_minimum(region: &Region) -> Result<usize, String> {
                 if region.cells[next_row as usize][next_col as usize] == b'#' {
                     continue;
                 }
-                let occupant = occupied[destination];
-                if occupant != usize::MAX && next[occupant] == positions[occupant] {
+                if let Ok(occupant) = positions.binary_search(&destination)
+                    && next[occupant] == positions[occupant]
+                {
                     continue;
                 }
                 next[robot] = destination;

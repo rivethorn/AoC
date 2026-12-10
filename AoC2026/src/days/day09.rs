@@ -300,7 +300,12 @@ fn check_connectivity(domains: &[u8], neighbors: &[[usize; 4]]) -> bool {
     true
 }
 
-fn propagate_circuit(domains: &mut [u8], seeds: &[usize], neighbors: &[[usize; 4]]) -> bool {
+fn propagate_circuit(
+    domains: &mut [u8],
+    seeds: &[usize],
+    neighbors: &[[usize; 4]],
+    trail: &mut Vec<(usize, u8)>,
+) -> bool {
     let mut pending = VecDeque::with_capacity(seeds.len() + 16);
     let mut queued = vec![false; domains.len()];
     for &seed in seeds {
@@ -351,6 +356,7 @@ fn propagate_circuit(domains: &mut [u8], seeds: &[usize], neighbors: &[[usize; 4
             return false;
         }
         if retained != domains[cell] {
+            trail.push((cell, domains[cell]));
             domains[cell] = retained;
             for &neighbor in &neighbors[cell] {
                 if neighbor != usize::MAX && !queued[neighbor] {
@@ -364,8 +370,22 @@ fn propagate_circuit(domains: &mut [u8], seeds: &[usize], neighbors: &[[usize; 4
 }
 
 fn solve_circuit(board: &Board) -> Result<Board, String> {
-    fn search(mut domains: Vec<u8>, seeds: &[usize], neighbors: &[[usize; 4]]) -> Option<Vec<u8>> {
-        if !propagate_circuit(&mut domains, seeds, neighbors) {
+    fn rollback(domains: &mut [u8], trail: &mut Vec<(usize, u8)>, mark: usize) {
+        while trail.len() > mark {
+            let (cell, domain) = trail.pop().unwrap();
+            domains[cell] = domain;
+        }
+    }
+
+    fn search(
+        domains: &mut [u8],
+        seeds: &[usize],
+        neighbors: &[[usize; 4]],
+        trail: &mut Vec<(usize, u8)>,
+    ) -> Option<Vec<u8>> {
+        let entry_mark = trail.len();
+        if !propagate_circuit(domains, seeds, neighbors, trail) {
+            rollback(domains, trail, entry_mark);
             return None;
         }
 
@@ -374,26 +394,30 @@ fn solve_circuit(board: &Board) -> Result<Board, String> {
             .min_by_key(|&cell| domain_len(domains[cell]));
 
         let Some(cell) = branch_cell else {
-            return Some(domains);
+            return Some(domains.to_vec());
         };
+        let branch_mark = trail.len();
         let mut candidates = domains[cell];
         while candidates != 0 {
             let candidate = 1u8 << candidates.trailing_zeros();
             candidates &= !candidate;
-            let mut branch = domains.clone();
-            branch[cell] = candidate;
-            let mut seeds = Vec::with_capacity(DIRECTIONS.len() + 1);
-            seeds.push(cell);
-            seeds.extend(
-                neighbors[cell]
-                    .iter()
-                    .copied()
-                    .filter(|&neighbor| neighbor != usize::MAX),
-            );
-            if let Some(solution) = search(branch, &seeds, neighbors) {
+            trail.push((cell, domains[cell]));
+            domains[cell] = candidate;
+            let mut branch_seeds = [usize::MAX; DIRECTIONS.len() + 1];
+            branch_seeds[0] = cell;
+            let mut seed_count = 1;
+            for &neighbor in &neighbors[cell] {
+                if neighbor != usize::MAX {
+                    branch_seeds[seed_count] = neighbor;
+                    seed_count += 1;
+                }
+            }
+            if let Some(solution) = search(domains, &branch_seeds[..seed_count], neighbors, trail) {
                 return Some(solution);
             }
+            rollback(domains, trail, branch_mark);
         }
+        rollback(domains, trail, entry_mark);
         None
     }
 
@@ -411,7 +435,9 @@ fn solve_circuit(board: &Board) -> Result<Board, String> {
         }
     }
     let seeds: Vec<usize> = (0..domains.len()).collect();
-    let solution = search(domains, &seeds, &neighbors)
+    let mut domains = domains;
+    let mut trail = Vec::new();
+    let solution = search(&mut domains, &seeds, &neighbors, &mut trail)
         .ok_or_else(|| "No single closed circuit satisfies the board".to_string())?;
     Ok(solution
         .chunks(width)
